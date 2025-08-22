@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title><%= poll.question %></title>
+
+  <!-- Open Graph tags -->
+  <meta property="og:title" content="<%= poll.question %>" />
+  <meta property="og:description" content="Vote anonymously on this poll and see live results." />
+  <meta property="og:image" content="https://yourdomain.com/favicon.ico" />
+  <meta property="og:url" content="https://yourdomain.com/poll/<%= poll._id %>" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="YourPollApp" />
+</head>
+<body>
+  <div id="root">
+    <!-- Optionally, you can embed poll details here for no-JS clients -->
+    <h1><%= poll.question %></h1>
+    <ul>
+      <% poll.options.forEach(option => { %>
+        <li><%= option.text %></li>
+      <% }) %>
+    </ul>
+  </div>
+
+  <!-- React app script -->
+  <script src="/path-to-your-bundle.js"></script>
+</body>
+</html>

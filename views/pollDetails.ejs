@@ -1,0 +1,15 @@
+<h1><%= poll.question %></h1>
+<form action="/poll/<%= poll._id %>/vote" method="POST">
+  <% poll.options.forEach((opt, i) => { %>
+    <input type="radio" name="option" value="<%= i %>" required>
+    <%= opt.text %> (<%= opt.votes %> votes)
+    <br>
+  <% }) %>
+  <button type="submit">Vote</button>
+</form>
+
+<h3>Share Poll:</h3>
+<p>URL: <a href="<%= pollUrl %>"><%= pollUrl %></a></p>
+<img src="<%= qrCodeData %>" alt="QR Code">
+
+<a href="/">Back</a>

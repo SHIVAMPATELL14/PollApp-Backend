@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Open Graph for WhatsApp/Facebook/Twitter previews -->
+  <meta property="og:title" content="<%= poll.question %>" />
+  <meta property="og:description" content="Vote on this poll now!" />
+  <meta property="og:image" content="<%= qrCodeData %>" />
+  <meta property="og:url" content="<%= pollUrl %>" />
+  <meta property="og:type" content="website" />
+
+  <!-- Favicon for browser/tab -->
+  <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+
+  <title><%= poll.question %></title>
+
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    .option-label { display: block; margin: 5px 0; padding: 5px; border-radius: 4px; }
+    .bar-container { margin-bottom: 5px; }
+    .bar { display: inline-block; height: 20px; transition: width 0.5s ease; background-color: #6c757d; }
+    .highlight { background-color: #28a745; border: 2px solid #155724; }
+  </style>
+</head>
+<body>
+  <h1>Poll Preview</h1>
+  <h2><%= poll.question %></h2>
+
+  <% if (!expired && (votedIndex === null || votedIndex === -1)) { %>
+    <form action="/poll/<%= poll._id %>/vote" method="POST">
+      <% poll.options.forEach((opt, i) => { %>
+        <label class="option-label">
+          <input type="radio" name="option" value="<%= i %>" required> <%= opt.text %>
+        </label>
+      <% }) %>
+      <input type="hidden" name="idempotencyKey" value="<%= uuidv4() %>">
+      <button type="submit">Vote</button>
+    </form>
+  <% } else if (expired) { %>
+    <p style="color:red; font-weight:bold;">Poll has expired. Voting is closed.</p>
+  <% } else { %>
+    <p style="color:green; font-weight:bold;">You’ve already voted!</p>
+  <% } %>
+
+  <h3>Live Results</h3>
+  <div id="results">
+    <% poll.options.forEach((opt, i) => { %>
+      <div class="bar-container">
+        <span><%= opt.text %></span>
+        <div class="bar" id="bar-<%= i %>" style="width:<%= barWidths[i] %>%"></div>
+        <span id="votes-<%= i %>"><%= opt.votes %> votes</span>
+      </div>
+    <% }) %>
+    <p>Total votes: <span id="totalVotes"><%= totalVotes %></span></p>
+    <% if (totalVotes >= 20) { %>
+      <p id="autoInsight" style="font-weight:bold; color:blue;"><%= autoInsight %></p>
+    <% } %>
+  </div>
+
+  <h3>Share this poll</h3>
+  <p>Link: <a href="<%= pollUrl %>"><%= pollUrl %></a></p>
+  <img src="<%= qrCodeData %>" alt="QR Code" style="width:150px;height:150px;">
+
+  <a href="/">Back to Home</a>
+
+  <script>
+    const votedOptionIndex = <%= JSON.stringify(votedIndex !== null ? votedIndex : -1) %>;
+
+    const pollId = "<%= poll._id %>";
+    const evtSource = new EventSource(`/poll/${pollId}/results-stream`);
+
+    evtSource.onmessage = function(event) {
+      const data = JSON.parse(event.data);
+      const total = data.options.reduce((sum, o) => sum + o.votes, 0);
+
+      data.options.forEach((opt, i) => {
+        const barEl = document.getElementById("bar-" + i);
+        const votesEl = document.getElementById("votes-" + i);
+        const percent = total ? (opt.votes / total * 100).toFixed(1) : 0;
+
+        barEl.style.width = percent + "%";
+        votesEl.textContent = opt.votes + " votes";
+
+        if (i === votedOptionIndex) {
+          barEl.classList.add("highlight");
+        } else {
+          barEl.classList.remove("highlight");
+        }
+      });
+
+      document.getElementById("totalVotes").textContent = total;
+
+      if (total >= 20) {
+        const topOption = data.options.reduce((a,b) => a.votes > b.votes ? a : b);
+        const pct = ((topOption.votes / total) * 100).toFixed(1);
+        const insightEl = document.getElementById("autoInsight");
+        if (insightEl) insightEl.textContent = `${topOption.text} leads with ${pct}%`;
+      }
+    };
+  </script>
+</body>
+</html>

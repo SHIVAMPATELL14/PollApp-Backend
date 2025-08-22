@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Poll Created</title>
+</head>
+<body>
+  <h1>Poll Created Successfully!</h1>
+  <h2><%= poll.question %></h2>
+
+  <p>Share this poll:</p>
+  <p>Link: <a href="<%= pollUrl %>"><%= pollUrl %></a></p>
+<img src="<%= qrCodeData %>" alt="QR Code" style="width:250px; height:250px;">
+
+  <a href="/">Back to Home</a>
+</body>
+</html>

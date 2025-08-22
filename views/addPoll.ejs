@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add Poll</title>
+</head>
+<body>
+  <h1>Add Poll</h1>
+  <form action="/poll/add" method="POST">
+    <label>Question:</label>
+    <input type="text" name="question" required>
+    <br>
+    <label>Options (comma separated, 2–4):</label>
+    <input type="text" name="options" placeholder="Option1,Option2" required>
+    <br>
+    <label>TTL (hours, optional):</label>
+    <input type="number" name="ttl" placeholder="24">
+    <br>
+    <button type="submit">Create Poll</button>
+  </form>
+  <a href="/">Back</a>
+</body>
+</html>
