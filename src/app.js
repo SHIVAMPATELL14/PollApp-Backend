@@ -20,14 +20,11 @@ const allowedOrigins = [
   "http://localhost:5173",
   "http://localhost:5174",
   "https://poll-app-sable.vercel.app",
-  "https://poll-app-sable.vercel.app",
 ];
 
 app.use(cors({
   origin: function (origin, callback) {
-    // Allow requests with no origin (like mobile apps or curl requests)
     if (!origin) return callback(null, true);
-    
     if (allowedOrigins.indexOf(origin) !== -1) {
       callback(null, true);
     } else {
@@ -42,14 +39,24 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(cookieParser());
 
-// Serve React app static files from client/dist (outside src folder)
-app.use(express.static(path.join(__dirname, "../client/dist")));
-
-// API & other routes
-// console.log("webRoutes:", webRoutes);
+// Mount API routes globally (do it once here)
 app.use("/api", webRoutes);
 
-// Serve React index.html on all non-API routes (for frontend routing)
+// Backend root route for API or health check
+app.get('/', (req, res, next) => {
+  if (req.accepts('json')) {
+    // Respond with backend JSON status if JSON is preferred
+    res.json({ message: 'Poll App Backend is live' });
+  } else {
+    // Otherwise pass to next (React frontend serving)
+    next();
+  }
+});
+
+// Serve React app static files from client/dist
+app.use(express.static(path.join(__dirname, "../client/dist")));
+
+// Serve React index.html on all other non-API routes (frontend routing)
 app.get(/.*/, (req, res) => {
   res.sendFile(path.join(__dirname, "../client/dist/index.html"));
 });
